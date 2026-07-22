@@ -26,6 +26,7 @@ const getStatusColor = (status: ServiceStatus["status"]) => {
 const SERVICES: Omit<ServiceStatus, "status">[] = [
 	{ name: "Jellyfin", url: "http://192.168.1.200:8096", address: "dell:8096" },
 	{ name: "qBittorrent", url: "http://192.168.1.200:8080", address: "dell:8080" },
+	{ name: "Solar Dashboard", url: "https://homesolar.streamlit.app/", address: "streamlit.app" },
 ];
 const IP_ALIASES: Record<string, string> = {
 	"192.168.1.200": "dell",
