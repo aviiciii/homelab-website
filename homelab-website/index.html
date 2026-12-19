@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@homelab</title>
+<meta name="description" content="Home lab services dashboard with keyboard navigation">
+<link rel="icon" href="icon.webp" type="image/webp">
+<link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<script>var t=localStorage.getItem("theme");if(t?t=="dark":1)document.documentElement.classList.add("dark")</script>
+<style>
+@font-face{font-family:"JetBrains Mono";font-weight:400 700;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format("woff2")}
+:root{--bg:#f7f6f2;--fg:#111312;--primary:#111312;--muted:#6b6f6d;--accent:#1f7a4f;--destructive:#b42318;--chart-3:#7a5c1f;--ring:#1f7a4f}
+.dark{--bg:#0b0f0e;--fg:#0f0;--primary:#0f0;--muted:#3f3;--accent:#00ff88;--destructive:oklch(.396 .141 25.723);--chart-3:oklch(.769 .188 70.08);--ring:oklch(.439 0 0)}
+*,::before,::after{box-sizing:border-box;margin:0;padding:0;border:0 solid;outline-color:color-mix(in oklab,var(--ring) 50%,transparent)}
+html{line-height:1.5;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:"JetBrains Mono","Courier New",monospace;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button{font:inherit;color:inherit;background:none;cursor:pointer}
+.root{position:relative;min-height:100vh;overflow:hidden;transition:color .3s,background-color .3s}
+.bgfx,.noise{position:fixed;inset:0;pointer-events:none}
+.bgfx>*{position:absolute}
+.noise{background:radial-gradient(#0000000a 1px,transparent 0) 0 0/4px 4px}
+.grid,.scan,.glow{display:none}
+.dark .grid,.dark .scan,.dark .glow{display:block}
+.grid{inset:0;background:linear-gradient(#00ff000d 1px,transparent 1px),linear-gradient(90deg,#00ff000d 1px,transparent 1px);background-size:50px 50px;animation:grid 20s linear infinite}
+.scan{inset:0;background-image:linear-gradient(0deg,transparent 24%,#00ff000d 25%,#00ff000d 26%,transparent 27%,transparent 74%,#00ff000d 75%,#00ff000d 76%,transparent 77%,transparent);background-size:100% 2px;animation:scan 8s linear infinite}
+.glow{width:10rem;height:10rem;border-radius:50%;filter:blur(64px);top:0;left:0;background:#00c7581a}
+.glow+.glow{top:auto;left:auto;bottom:0;right:0;background:#00b7d71a}
+@keyframes grid{to{background-position:50px 50px}}
+@keyframes scan{to{background-position:0 2px}}
+.wrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem 1rem}
+main{width:100%;max-width:42rem}
+.xs{font-size:.75rem;line-height:1rem}
+.p{color:var(--primary)}.m{color:var(--muted)}.m7{color:color-mix(in oklab,var(--muted) 70%,transparent)}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:2px solid color-mix(in oklab,var(--primary) 30%,transparent)}
+.prompt{font-size:.875rem;line-height:1.25rem;margin-bottom:.5rem}
+.glitch{color:var(--accent);margin-left:.5rem;position:relative;animation:glitch .3s ease-in-out}
+@keyframes glitch{0%,75%,to{text-shadow:-1px 0 #00ff88,1px 0 #0088ff}25%{text-shadow:-2px 0 #00ff88,2px 0 #0088ff}50%{text-shadow:none}}
+.kb{outline:2px solid var(--primary);outline-offset:2px}
+#theme{padding:.5rem .75rem;border:1px solid color-mix(in oklab,var(--primary) 50%,transparent);border-radius:.25rem;color:var(--primary);transition:color .15s,background-color .15s,border-color .15s}
+#theme:hover{border-color:var(--primary);background:color-mix(in oklab,var(--primary) 10%,transparent)}
+.box{padding:1rem;background:color-mix(in oklab,var(--primary) 5%,transparent);border:1px solid color-mix(in oklab,var(--primary) 20%,transparent);border-radius:.25rem}
+.box>:not(:last-child),#list>:not(:last-child){margin-bottom:.5rem}
+.info{margin-bottom:2rem}
+#list{margin-bottom:2rem}
+#list>p:not(:last-child){margin-bottom:1rem}
+.svc{width:100%;text-align:left;padding:1rem;border-left:2px solid transparent;transition:all .2s cubic-bezier(.4,0,.2,1)}
+.svc:hover{border-color:color-mix(in oklab,var(--primary) 50%,transparent);background:color-mix(in oklab,var(--primary) 5%,transparent)}
+.svc.on{border-color:var(--accent);background:color-mix(in oklab,var(--accent) 10%,transparent)}
+.row{display:flex;align-items:center;gap:.75rem;font-size:.875rem;line-height:1.25rem}
+.row>:first-child{color:var(--primary);transition:color .15s}
+.svc:hover .row>:first-child{color:var(--accent)}
+.name{flex:1;font-weight:600}
+.st{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--muted)}
+.st i{width:.5rem;height:.5rem;border-radius:50%;background:var(--chart-3)}
+.ONLINE{color:var(--accent)}.ONLINE i{background:var(--accent);animation:pulse 2s infinite}
+.OFFLINE{color:var(--destructive)}.OFFLINE i{background:var(--destructive)}
+@keyframes pulse{0%,to{box-shadow:0 0 #00ff0066}50%{box-shadow:0 0 0 6px #00ff0000}}
+.foot{border-top:2px solid color-mix(in oklab,var(--primary) 30%,transparent);padding-top:1.5rem}
+.foot>.box{margin-bottom:.75rem}
+.foot>p{text-align:center}
+@media (min-width:40rem){.prompt,.row{font-size:1rem;line-height:1.5rem}}
+@media (max-width:640px){body{font-size:15px;line-height:1.55}}
+</style>
+</head>
+<body>
+<div class="root">
+<div class="bgfx"><div class="noise"></div><div class="grid"></div><div class="scan"></div><div class="glow"></div><div class="glow"></div></div>
+<div class="wrap">
+<main>
+<div class="head">
+<div>
+<p class="prompt"><span class="p">aviiciii@homelab</span><span class="m">:~$</span><span class="glitch">services</span></p>
+<p class="xs m7">[sys]: 0.1.0</p>
+</div>
+<button id="theme" class="xs kb" title="Toggle dark mode (Ctrl+Shift+M)"></button>
+</div>
+<div class="box info xs">
+<div class="m">&gt; system_info --brief</div>
+<div class="p">Network Name: spider</div>
+<div class="p" id="count"></div>
+<div class="p" id="scan">Last scan: in progress</div>
+</div>
+<div id="list"><p class="xs m7">&gt; list_services --status</p></div>
+<div class="foot">
+<div class="box xs" id="log"><p class="m">&gt; cat system_log.txt</p><p class="p" id="mode"></p></div>
+<p class="xs m">refresh to re-run checks // press ? for help // Ctrl+Shift+M to toggle theme</p>
+</div>
+</main>
+</div>
+</div>
+<script>
+// Edit services here
+const SERVICES = [
+  { name: "Jellyfin", url: "http://192.168.1.200:8096", address: "dell:8096" },
+  { name: "qBittorrent", url: "http://192.168.1.200:8080", address: "dell:8080" },
+  { name: "Solar Dashboard", url: "https://homesolar.streamlit.app/", address: "streamlit.app" },
+];
+const IP_ALIASES = { "192.168.1.200": "dell" };
+
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const status = SERVICES.map(() => "CHECKING");
+let focused = 0;
+
+function setTheme(dark) {
+  root.classList.toggle("dark", dark);
+  localStorage.setItem("theme", dark ? "dark" : "light");
+  $("theme").textContent = dark ? "[ DARK ]" : "[ LIGHT ]";
+  $("mode").textContent = `[INFO] Dark mode: ${dark ? "ENABLED" : "DISABLED"}`;
+}
+const toggleTheme = () => setTheme(!root.classList.contains("dark"));
+
+for (const [ip, alias] of Object.entries(IP_ALIASES)) {
+  const p = document.createElement("p");
+  p.className = "p";
+  p.textContent = `[INFO] [ipv4] ${alias}: ${ip}`;
+  $("log").append(p);
+}
+
+const buttons = SERVICES.map((s, i) => {
+  const b = document.createElement("button");
+  b.className = "svc";
+  b.title = `Open ${s.name} (Enter)`;
+  b.innerHTML = '<div class="row"><span></span><span class="name"></span><span class="m xs"></span><div class="st"><i></i><span class="xs"></span></div></div>';
+  b.querySelector(".name").textContent = s.name;
+  b.querySelector(".m").textContent = s.address;
+  b.onclick = () => (location.href = s.url);
+  b.onfocus = () => setFocus(i, false);
+  $("list").append(b);
+  return b;
+});
+
+function render() {
+  buttons.forEach((b, i) => {
+    const on = i === focused;
+    b.classList.toggle("on", on);
+    b.classList.toggle("kb", on);
+    b.querySelector("span").textContent = on ? ">" : " ";
+    b.querySelector(".st").className = "st " + status[i];
+    b.querySelector(".st .xs").textContent = `[${status[i]}]`;
+  });
+  $("count").textContent = `Services: ${status.filter((s) => s === "ONLINE").length}/${SERVICES.length} ONLINE`;
+}
+
+function setFocus(i, move = true) {
+  focused = i;
+  render();
+  if (move) buttons[i].focus();
+}
+
+async function check(url) {
+  try {
+    await fetch(url, { method: "HEAD", mode: "no-cors", signal: AbortSignal.timeout(3000) });
+    return "ONLINE";
+  } catch {
+    return "OFFLINE";
+  }
+}
+
+$("theme").onclick = toggleTheme;
+setTheme(root.classList.contains("dark"));
+render();
+
+Promise.all(SERVICES.map((s) => check(s.url))).then((results) => {
+  results.forEach((r, i) => (status[i] = r));
+  render();
+  const d = new Date();
+  $("scan").textContent = "Last scan: " +
+    d.toLocaleDateString([], { day: "2-digit", month: "2-digit", year: "2-digit" }) + " " +
+    d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+});
+
+addEventListener("keydown", (e) => {
+  const n = SERVICES.length;
+  if (e.key === "ArrowUp") { e.preventDefault(); setFocus((focused + n - 1) % n); }
+  else if (e.key === "ArrowDown" || e.key === "Tab") { e.preventDefault(); setFocus((focused + 1) % n); }
+  else if (e.key === "Enter") { e.preventDefault(); buttons[focused].click(); }
+  else if ((e.key === "m" || e.key === "M") && (e.ctrlKey || e.metaKey) && e.shiftKey) { e.preventDefault(); toggleTheme(); }
+  else if (e.key === "?") { e.preventDefault(); alert("Keyboard Navigation:\n↑/↓ - Navigate services\nEnter - Open service\nCtrl+Shift+M - Toggle dark mode\n? - Show this help"); }
+});
+</script>
+</body>
+</html>
